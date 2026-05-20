@@ -6,16 +6,22 @@ interface Props {
   question: Question;
   selectedIndex: number | null;
   onSelect: (index: number) => void;
+  showFeedback?: boolean;
 }
 
 const OPTION_LABELS = ["A", "B", "C", "D"];
 
-export default function QuizQuestion({ question, selectedIndex, onSelect }: Props) {
+export default function QuizQuestion({ question, selectedIndex, onSelect, showFeedback = true }: Props) {
   const answered = selectedIndex !== null;
 
   const getOptionStyle = (index: number) => {
     if (!answered) {
-      return "border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50 cursor-pointer";
+      return "border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50 cursor-pointer text-gray-800";
+    }
+    if (!showFeedback) {
+      return index === selectedIndex
+        ? "border-blue-500 bg-blue-50 text-gray-800"
+        : "border-gray-200 bg-white text-gray-800";
     }
     if (index === question.correctIndex) {
       return "border-green-500 bg-green-50 text-green-800";
@@ -28,6 +34,9 @@ export default function QuizQuestion({ question, selectedIndex, onSelect }: Prop
 
   const getOptionLabelStyle = (index: number) => {
     if (!answered) return "bg-gray-100 text-gray-600";
+    if (!showFeedback) {
+      return index === selectedIndex ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600";
+    }
     if (index === question.correctIndex) return "bg-green-500 text-white";
     if (index === selectedIndex) return "bg-red-500 text-white";
     return "bg-gray-200 text-gray-400";
@@ -61,7 +70,7 @@ export default function QuizQuestion({ question, selectedIndex, onSelect }: Prop
         ))}
       </div>
 
-      {answered && (
+      {answered && showFeedback && (
         <div
           className={`rounded-xl border-2 p-4 ${
             selectedIndex === question.correctIndex
